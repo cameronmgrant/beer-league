@@ -61,7 +61,7 @@ jobs:
       - name: Run tests
         run: npm test
 
-    docker:
+  docker:
     name: Docker image builds
     runs-on: ubuntu-latest
     steps:

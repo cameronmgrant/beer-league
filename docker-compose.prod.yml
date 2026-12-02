@@ -1,0 +1,19 @@
+# Run with: docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+services:
+  app:
+    build: ./backend
+    restart: on-failure
+    depends_on:
+      - db
+    ports:
+      - '3000:3000'
+    environment:
+      # Development mode here only because browsers and curl do not send "Secure" cookies over plain http.
+      NODE_ENV: development
+      DATABASE_URL: postgres://beer:beer@db:5432/beer_league
+      ALLOWED_ORIGINS: http://localhost:3000
+    volumes:
+      - photos:/data/photos
+
+volumes:
+  photos:

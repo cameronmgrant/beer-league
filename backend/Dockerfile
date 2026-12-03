@@ -19,10 +19,12 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY drizzle ./drizzle
 # The app runs as an ordinary user, so the photo folder must belong to that user.
-RUN mkdir -p /data/photos && chown -R node:node /data /app
-USER node
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
+ && mkdir -p /data/photos && chown -R node:node /data /app
 EXPOSE 3000
+
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
   CMD node -e "fetch('http://localhost:'+(process.env.PORT||3000)+'/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-# One copy of the app runs at a time (photos live on one disk), so migrating at start is safe.
-CMD ["sh", "-c", "node dist/scripts/migrate.js && node dist/server.js"]
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]

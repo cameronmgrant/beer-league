@@ -11,11 +11,13 @@ describe('loadConfig', () => {
       port: 3000,
       host: '0.0.0.0',
       databaseUrl,
+      migrationDatabaseUrl: databaseUrl,
       logLevel: 'info',
       allowedOrigins: ['http://localhost:3000', 'http://localhost:5173'],
       trustProxyHops: 0,
       authRateLimit: { max: 10, windowSeconds: 60 },
       photoStorageDir: './photo-data',
+      photoMaxPixels: 100_000_000,
       uploadRateLimit: { max: 20, windowSeconds: 600 },
     })
   })
@@ -32,6 +34,8 @@ describe('loadConfig', () => {
       AUTH_RATE_LIMIT_MAX: '5',
       AUTH_RATE_LIMIT_WINDOW_SECONDS: '120',
       PHOTO_STORAGE_DIR: '/var/data/photos',
+      PHOTO_MAX_PIXELS: '50000000',
+      MIGRATION_DATABASE_URL: 'postgres://direct.example/db',
       UPLOAD_RATE_LIMIT_MAX: '5',
       UPLOAD_RATE_LIMIT_WINDOW_SECONDS: '120',
     })
@@ -40,11 +44,13 @@ describe('loadConfig', () => {
       port: 8080,
       host: '127.0.0.1',
       databaseUrl,
+      migrationDatabaseUrl: 'postgres://direct.example/db',
       logLevel: 'debug',
       allowedOrigins: ['https://beerleague.example'],
       trustProxyHops: 1,
       authRateLimit: { max: 5, windowSeconds: 120 },
       photoStorageDir: '/var/data/photos',
+      photoMaxPixels: 50_000_000,
       uploadRateLimit: { max: 5, windowSeconds: 120 },
     })
   })
@@ -161,6 +167,22 @@ describe('loadConfig: uploads', () => {
       'an upload window longer than a day',
       { UPLOAD_RATE_LIMIT_WINDOW_SECONDS: '86401' },
     ],
+  ])('rejects %s', (_name, extra) => {
+    expect(() => loadConfig({ ...valid, ...extra })).toThrow(
+      'Invalid configuration',
+    )
+  })
+})
+describe('loadConfig: database and photo limits', () => {
+  it.each([
+    ['an empty direct database address', { MIGRATION_DATABASE_URL: '' }],
+    ['a pixel limit of zero', { PHOTO_MAX_PIXELS: '0' }],
+    ['a pixel limit that is not a number', { PHOTO_MAX_PIXELS: 'many' }],
+    [
+      'a pixel limit above the built-in maximum',
+      { PHOTO_MAX_PIXELS: '100000001' },
+    ],
+    ['a pixel limit too small for any photo', { PHOTO_MAX_PIXELS: '999999' }],
   ])('rejects %s', (_name, extra) => {
     expect(() => loadConfig({ ...valid, ...extra })).toThrow(
       'Invalid configuration',

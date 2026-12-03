@@ -15,6 +15,8 @@ export async function ensureWritableDir(dir: string): Promise<void> {
     await rm(probe)
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error)
-    throw new Error(`The photo folder "${dir}" is not writable: ${reason}`, { cause: error })
+    throw new Error(`The photo folder "${dir}" is not writable: ${reason}`, {
+      cause: error,
+    })
   }
 }

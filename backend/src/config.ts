@@ -62,6 +62,13 @@ const schema = z.object({
     .min(1)
     .max(86400)
     .default(600),
+  MIGRATION_DATABASE_URL: z.string().min(1).optional(),
+  PHOTO_MAX_PIXELS: z.coerce
+    .number()
+    .int()
+    .min(1_000_000)
+    .max(100_000_000)
+    .default(100_000_000),
 })
 
 export interface Config {
@@ -75,6 +82,8 @@ export interface Config {
   authRateLimit: { max: number; windowSeconds: number }
   photoStorageDir: string
   uploadRateLimit: { max: number; windowSeconds: number }
+  migrationDatabaseUrl: string
+  photoMaxPixels: number
 }
 
 export function loadConfig(env: Record<string, string | undefined>): Config {
@@ -116,5 +125,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       max: values.UPLOAD_RATE_LIMIT_MAX,
       windowSeconds: values.UPLOAD_RATE_LIMIT_WINDOW_SECONDS,
     },
+    migrationDatabaseUrl: values.MIGRATION_DATABASE_URL ?? values.DATABASE_URL,
+    photoMaxPixels: values.PHOTO_MAX_PIXELS,
   }
 }
